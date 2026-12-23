@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   Clock,
   RefreshCw,
   Search,
+  Users,
   X,
 } from 'lucide-react';
 import { AnomalyBadgePopover } from '../components/AnomalyBadgePopover';
@@ -461,11 +463,25 @@ export function AdminDashboardPage() {
       ) : null}
 
       {isLibur && jadwal && jadwal.libur ? (
-        <div className="p-3 rounded-md border border-line bg-surface text-sm text-ink flex items-center gap-2">
-          <span className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-semibold bg-badge-neutral-bg text-badge-neutral-text border-badge-neutral-border">
-            Hari Ini Libur
-          </span>
-          <span className="text-muted">{jadwal.keterangan}</span>
+        <div className="p-3 rounded-md border border-line bg-surface text-sm text-ink flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-semibold bg-badge-neutral-bg text-badge-neutral-text border-badge-neutral-border">
+              Hari Ini Libur
+            </span>
+            <span className="text-muted">{jadwal.keterangan}</span>
+            {(ringkasan.jumlah_piket ?? 0) > 0 ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-semibold bg-badge-info-bg text-badge-info-text border-badge-info-border">
+                <Users className="w-3 h-3" aria-hidden="true" />
+                {ringkasan.jumlah_piket} bertugas piket
+              </span>
+            ) : null}
+          </div>
+          <Link
+            to="/admin/pengaturan"
+            className="text-xs font-semibold text-primary underline underline-offset-4 hover:opacity-80"
+          >
+            Atur Piket
+          </Link>
         </div>
       ) : null}
 
@@ -661,6 +677,11 @@ export function AdminDashboardPage() {
                               P. Cepat {row.menit_pulang_cepat} mnt
                             </span>
                           ) : null}
+                          {row.piket_libur ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-semibold bg-badge-info-bg text-badge-info-text border-badge-info-border num-tabular">
+                              Piket {row.piket_masuk}-{row.piket_pulang}
+                            </span>
+                          ) : null}
                           <AnomalyBadgePopover anomali={row.penanda_anomali} />
                           {row.dikoreksi_admin ? (
                             <span className="inline-flex items-center px-1.5 py-0.5 rounded border text-[11px] font-semibold bg-badge-neutral-bg text-badge-neutral-text border-badge-neutral-border">
@@ -674,7 +695,7 @@ export function AdminDashboardPage() {
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         {!row.presensi_id ? (
-                          !isLibur ? (
+                          !isLibur || row.piket_libur ? (
                             <button
                               type="button"
                               onClick={() => openCatat(row)}
@@ -777,6 +798,11 @@ export function AdminDashboardPage() {
                   >
                     {badge.text}
                   </span>
+                  {row.piket_libur ? (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-semibold bg-badge-info-bg text-badge-info-text border-badge-info-border num-tabular">
+                      Piket {row.piket_masuk}-{row.piket_pulang}
+                    </span>
+                  ) : null}
                   <AnomalyBadgePopover anomali={row.penanda_anomali} />
                   {row.dikoreksi_admin ? (
                     <span className="inline-flex items-center px-1.5 py-0.5 rounded border text-[11px] font-semibold bg-badge-neutral-bg text-badge-neutral-text border-badge-neutral-border">
@@ -787,7 +813,7 @@ export function AdminDashboardPage() {
 
                 <div className="flex gap-2 pt-1">
                   {!row.presensi_id ? (
-                    !isLibur ? (
+                    !isLibur || row.piket_libur ? (
                       <button
                         type="button"
                         onClick={() => openCatat(row)}

@@ -163,6 +163,7 @@ export function EmployeeHomePage() {
 
   const isOfflineBlocked = !online || (!statusData && Boolean(loadError));
   const isLibur = Boolean(jadwal && jadwal.libur && !presensi);
+  const isPiket = Boolean(jadwal && !jadwal.libur && jadwal.piket);
   const isBeforeOpen = Boolean(
     !presensi &&
       jadwal &&
@@ -297,8 +298,24 @@ export function EmployeeHomePage() {
                 ? 'Jadwal belum tersedia'
                 : jadwal.libur
                   ? jadwal.keterangan
-                  : `Jadwal: ${jadwal.masuk} - ${jadwal.pulang}`}
+                  : isPiket
+                    ? `Piket: ${jadwal.masuk} - ${jadwal.pulang}`
+                    : `Jadwal: ${jadwal.masuk} - ${jadwal.pulang}`}
           </p>
+          {isPiket && jadwal && !jadwal.libur ? (
+            <div className="mt-2 flex flex-col items-center gap-1">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded border text-xs font-semibold bg-badge-info-bg text-badge-info-text border-badge-info-border">
+                Tugas Piket Hari Libur
+              </span>
+              {jadwal.keterangan_piket || jadwal.keterangan_libur ? (
+                <p className="text-xs text-muted">
+                  {[jadwal.keterangan_libur, jadwal.keterangan_piket]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </section>
 
         {/* Kartu Status Hari Ini */}

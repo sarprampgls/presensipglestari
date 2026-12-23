@@ -411,5 +411,5 @@ export async function cetakLaporanRekapPdf(
   const ym = laporan.periode.slice(0, 7);
   const jenisSlug = jenis === 'RINGKASAN' ? 'Ringkasan' : 'Detail_Harian';
   const suffix = laporan.draft ? '_DRAFT' : '';
-  doc.save(`Laporan_${jenisSlug}_PGL_${ym}${suffix}.pdf`);
+  doc.save(`Laporan_${jenisSlug}_LS_${ym}${suffix}.pdf`);
 }

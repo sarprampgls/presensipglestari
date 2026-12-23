@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { CalendarDays, MapPin, User } from 'lucide-react';
+import { RunningTextBanner } from './RunningTextBanner';
 
 interface UiBusyContextValue {
   isBusy: boolean;
@@ -94,6 +95,7 @@ export function EmployeeLayout() {
   return (
     <EmployeeShellContext.Provider value={{ modalOpen, setModalOpen }}>
       <div className="min-h-screen bg-canvas flex flex-col">
+        <RunningTextBanner />
         <div className={`flex-1 ${modalOpen ? '' : 'pb-20'}`}>
           <Outlet />
         </div>

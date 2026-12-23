@@ -32,26 +32,8 @@ function pngChunk(type, data) {
   return Buffer.concat([len, typeBuf, data, crcBuf]);
 }
 
-// 5x7 crisp pixel glyphs for "PGL"
+// 5x7 crisp pixel glyphs for "LS"
 const GLYPHS = {
-  P: [
-    '11110',
-    '10001',
-    '10001',
-    '11110',
-    '10000',
-    '10000',
-    '10000',
-  ],
-  G: [
-    '01110',
-    '10001',
-    '10000',
-    '10111',
-    '10001',
-    '10001',
-    '01110',
-  ],
   L: [
     '10000',
     '10000',
@@ -60,6 +42,15 @@ const GLYPHS = {
     '10000',
     '10000',
     '11111',
+  ],
+  S: [
+    '01111',
+    '10000',
+    '10000',
+    '01110',
+    '00001',
+    '00001',
+    '11110',
   ],
 };
 
@@ -75,12 +66,12 @@ function renderIconPng(size) {
   const frameInset = Math.round(size * 0.14);
   const frameThick = Math.max(2, Math.round(size * 0.025));
 
-  const letters = ['P', 'G', 'L'];
+  const letters = ['L', 'S'];
   const glyphW = 5;
   const glyphH = 7;
-  const gap = 1;
-  const totalCols = letters.length * glyphW + (letters.length - 1) * gap; // 17
-  const scale = Math.max(1, Math.floor((size * 0.56) / totalCols));
+  const gap = 2;
+  const totalCols = letters.length * glyphW + (letters.length - 1) * gap; // 12
+  const scale = Math.max(1, Math.floor((size * 0.48) / totalCols));
   const textW = totalCols * scale;
   const textH = glyphH * scale;
   const startX = Math.floor((size - textW) / 2);

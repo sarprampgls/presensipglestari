@@ -10,21 +10,26 @@ import {
   ShieldCheck,
   Clock,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { useHoldAdminModal } from '../components/AdminLayout';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { useHoldPwaUpdate } from '../components/EmployeeLayout';
 import { HolidayFormModal } from '../components/HolidayFormModal';
+import { PiketFormModal } from '../components/PiketFormModal';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../lib/auth';
 import {
+  rpcAdmDaftarPiket,
   rpcAdmHapusHariLibur,
+  rpcAdmHapusPiket,
   rpcAdmSimpanPengaturan,
   type HariKerjaKey,
   type HariLiburItem,
   type JadwalMingguan,
   type JenisHariLibur,
   type PengaturanSistem,
+  type PiketLiburItem,
 } from '../lib/supabase';
 import { formatDdMmYyyy, normalizeJamMenit } from '../lib/waktu';
 
@@ -115,13 +120,22 @@ export function AdminSettingsPage() {
   const [confirmDisableStandalone, setConfirmDisableStandalone] =
     useState(false);
 
-  // 4. Hari Libur
+  // 4. Hari Libur & Piket Hari Libur
   const [hariLibur, setHariLibur] = useState<HariLiburItem[]>([]);
   const [holidayModalOpen, setHolidayModalOpen] = useState(false);
   const [holidayToDelete, setHolidayToDelete] = useState<HariLiburItem | null>(
     null,
   );
   const [deletingHoliday, setDeletingHoliday] = useState(false);
+
+  const [piketList, setPiketList] = useState<PiketLiburItem[]>([]);
+  const [loadingPiket, setLoadingPiket] = useState(false);
+  const [piketModalOpen, setPiketModalOpen] = useState(false);
+  const [piketInitialTanggal, setPiketInitialTanggal] = useState('');
+  const [piketToDelete, setPiketToDelete] = useState<PiketLiburItem | null>(
+    null,
+  );
+  const [deletingPiket, setDeletingPiket] = useState(false);
 
   // 5. Kop Laporan
   const [kopPerusahaan, setKopPerusahaan] = useState(
@@ -138,7 +152,9 @@ export function AdminSettingsPage() {
   const [errKop, setErrKop] = useState<string | null>(null);
 
   const anyConfirmOpen =
-    confirmDisableStandalone || holidayToDelete !== null;
+    confirmDisableStandalone ||
+    holidayToDelete !== null ||
+    piketToDelete !== null;
   useHoldPwaUpdate(anyConfirmOpen);
   useHoldAdminModal(anyConfirmOpen);
 
@@ -180,6 +196,21 @@ export function AdminSettingsPage() {
     [],
   );
 
+  const loadPiket = useCallback(async () => {
+    if (!token) return;
+    setLoadingPiket(true);
+    const res = await rpcAdmDaftarPiket({ token });
+    setLoadingPiket(false);
+    if (!res.ok) {
+      if (res.kode === 'SESI_TIDAK_SAH' || res.kode === 'AKSES_DITOLAK') {
+        handleRpcAuthError(res.kode);
+        return;
+      }
+      return;
+    }
+    setPiketList(res.data.daftar);
+  }, [token, handleRpcAuthError]);
+
   const loadSettings = useCallback(async () => {
     if (!token) return;
     setLoading(true);
@@ -202,7 +233,8 @@ export function AdminSettingsPage() {
     }
 
     hydrate(res.data.pengaturan, res.data.hari_libur);
-  }, [token, hydrate, handleRpcAuthError]);
+    void loadPiket();
+  }, [token, hydrate, handleRpcAuthError, loadPiket]);
 
   useEffect(() => {
     void loadSettings();
@@ -474,6 +506,37 @@ export function AdminSettingsPage() {
     setHariLibur(res.data.hari_libur);
     setHolidayToDelete(null);
     showToast('Hari libur dihapus.', 'ok');
+    void loadPiket();
+  }
+
+  async function handleConfirmDeletePiket() {
+    if (!token || !piketToDelete) return;
+    setDeletingPiket(true);
+    const res = await rpcAdmHapusPiket({
+      token,
+      id: piketToDelete.id,
+    });
+    setDeletingPiket(false);
+
+    if (!res.ok) {
+      setPiketToDelete(null);
+      if (res.kode === 'SESI_TIDAK_SAH' || res.kode === 'AKSES_DITOLAK') {
+        handleRpcAuthError(res.kode);
+        return;
+      }
+      showToast(res.pesan, 'error');
+      return;
+    }
+
+    if (!res.data.ok) {
+      setPiketToDelete(null);
+      showToast(res.data.pesan, 'error');
+      return;
+    }
+
+    setPiketToDelete(null);
+    showToast('Petugas piket dihapus dari jadwal libur.', 'ok');
+    void loadSettings();
   }
 
   async function handleSaveKop() {
@@ -872,65 +935,176 @@ export function AdminSettingsPage() {
         </div>
       </section>
 
-      {/* 4. HARI LIBUR */}
-      <section className="card-industrial p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <CalendarOff className="w-4 h-4 text-primary" aria-hidden="true" />
-            <h2 className="text-sm font-bold text-ink uppercase tracking-wide">
-              4. Hari Libur
-            </h2>
+      {/* 4. HARI LIBUR & PIKET */}
+      <section className="card-industrial p-5 space-y-5">
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <CalendarOff className="w-4 h-4 text-primary" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-ink uppercase tracking-wide">
+                4. Hari Libur &amp; Piket
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn-secondary flex-1 sm:flex-none"
+                onClick={() => {
+                  setPiketInitialTanggal('');
+                  setPiketModalOpen(true);
+                }}
+              >
+                <Users className="w-4 h-4 text-primary" aria-hidden="true" />
+                Tambah Piket
+              </button>
+              <button
+                type="button"
+                className="btn-secondary flex-1 sm:flex-none"
+                onClick={() => setHolidayModalOpen(true)}
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                Hari Libur
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            className="btn-secondary w-full sm:w-auto"
-            onClick={() => setHolidayModalOpen(true)}
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            Hari Libur
-          </button>
+
+          {hariLibur.length === 0 ? (
+            <p className="text-sm text-muted py-4 text-center border border-dashed border-line rounded-md">
+              Belum ada hari libur terdaftar.
+            </p>
+          ) : (
+            <div className="divide-y divide-line border border-line rounded-md overflow-hidden">
+              {hariLibur.map((hl) => (
+                <div
+                  key={hl.id}
+                  className="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-surface"
+                >
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+                    <span className="text-sm font-bold text-ink num-tabular shrink-0">
+                      {formatDdMmYyyy(hl.tanggal)}
+                    </span>
+                    <span className="text-sm text-ink">{hl.keterangan}</span>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded border border-line bg-canvas text-xs font-medium text-muted">
+                      {labelJenisLibur(hl.jenis)}
+                    </span>
+                    {(hl.jumlah_piket ?? 0) > 0 ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-badge-info-border bg-badge-info-bg text-badge-info-text text-xs font-semibold">
+                        <Users className="w-3 h-3" aria-hidden="true" />
+                        {hl.jumlah_piket} piket
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {hl.terkunci ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-badge-ok-border bg-badge-ok-bg text-badge-ok-text text-xs font-semibold w-fit">
+                      <Lock className="w-3 h-3" aria-hidden="true" />
+                      Terkunci
+                    </span>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPiketInitialTanggal(hl.tanggal);
+                          setPiketModalOpen(true);
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 rounded-md border border-line bg-surface text-primary text-xs font-semibold hover:border-primary hover:bg-primary-subtle/40"
+                      >
+                        <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                        Piket
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHolidayToDelete(hl)}
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 rounded-md border border-badge-danger-border bg-badge-danger-bg text-badge-danger-text text-xs font-semibold hover:opacity-90"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        Hapus
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {hariLibur.length === 0 ? (
-          <p className="text-sm text-muted py-4 text-center border border-dashed border-line rounded-md">
-            Belum ada hari libur terdaftar.
-          </p>
-        ) : (
-          <div className="divide-y divide-line border border-line rounded-md overflow-hidden">
-            {hariLibur.map((hl) => (
-              <div
-                key={hl.id}
-                className="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-surface"
-              >
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
-                  <span className="text-sm font-bold text-ink num-tabular shrink-0">
-                    {formatDdMmYyyy(hl.tanggal)}
-                  </span>
-                  <span className="text-sm text-ink">{hl.keterangan}</span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded border border-line bg-canvas text-xs font-medium text-muted">
-                    {labelJenisLibur(hl.jenis)}
-                  </span>
-                </div>
-
-                {hl.terkunci ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-badge-ok-border bg-badge-ok-bg text-badge-ok-text text-xs font-semibold w-fit">
-                    <Lock className="w-3 h-3" aria-hidden="true" />
-                    Terkunci
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setHolidayToDelete(hl)}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 rounded-md border border-badge-danger-border bg-badge-danger-bg text-badge-danger-text text-xs font-semibold hover:opacity-90 w-fit"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    Hapus
-                  </button>
-                )}
-              </div>
-            ))}
+        {/* Sub-bagian Petugas Piket Hari Libur / Minggu */}
+        <div className="border-t border-line pt-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold text-muted uppercase tracking-wide">
+                Petugas Piket Hari Libur / Minggu
+              </h3>
+              <p className="text-xs text-muted mt-0.5">
+                Pekerja yang ditetapkan piket tetap wajib absen sesuai jam shift
+                piketnya; pekerja lain tetap berstatus libur.
+              </p>
+            </div>
           </div>
-        )}
+
+          {loadingPiket ? (
+            <div className="py-4 text-center text-xs text-muted flex items-center justify-center gap-2 border border-dashed border-line rounded-md">
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              Memuat jadwal piket...
+            </div>
+          ) : piketList.length === 0 ? (
+            <p className="text-sm text-muted py-4 text-center border border-dashed border-line rounded-md">
+              Belum ada petugas piket hari libur atau Minggu yang dijadwalkan.
+            </p>
+          ) : (
+            <div className="divide-y divide-line border border-line rounded-md overflow-hidden">
+              {piketList.map((pk) => (
+                <div
+                  key={pk.id}
+                  className="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-surface"
+                >
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <span className="text-sm font-bold text-ink num-tabular">
+                        {formatDdMmYyyy(pk.tanggal)}
+                      </span>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded border border-badge-info-border bg-badge-info-bg text-badge-info-text text-[11px] font-semibold num-tabular">
+                        {pk.jadwal_masuk} - {pk.jadwal_pulang}
+                      </span>
+                      <span className="text-xs text-muted">
+                        {pk.keterangan_libur}
+                      </span>
+                    </div>
+                    <p className="text-sm font-semibold text-ink">
+                      {pk.nama}{' '}
+                      <span className="font-mono text-xs font-normal text-muted">
+                        ({pk.id_karyawan})
+                      </span>{' '}
+                      <span className="text-xs font-normal text-muted">
+                        &middot; {pk.bagian}
+                      </span>
+                    </p>
+                    {pk.keterangan ? (
+                      <p className="text-xs text-muted">{pk.keterangan}</p>
+                    ) : null}
+                  </div>
+
+                  {pk.terkunci ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-badge-ok-border bg-badge-ok-bg text-badge-ok-text text-xs font-semibold w-fit">
+                      <Lock className="w-3 h-3" aria-hidden="true" />
+                      Terkunci
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPiketToDelete(pk)}
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 rounded-md border border-badge-danger-border bg-badge-danger-bg text-badge-danger-text text-xs font-semibold hover:opacity-90 w-fit"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      Hapus
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* 5. KOP LAPORAN */}
@@ -1127,6 +1301,37 @@ export function AdminSettingsPage() {
         loading={deletingHoliday}
         onCancel={() => setHolidayToDelete(null)}
         onConfirm={() => void handleConfirmDeleteHoliday()}
+      />
+
+      {/* Modal Tambah / Atur Petugas Piket Hari Libur */}
+      <PiketFormModal
+        open={piketModalOpen}
+        initialTanggal={piketInitialTanggal}
+        onClose={() => setPiketModalOpen(false)}
+        onSaved={() => {
+          setPiketModalOpen(false);
+          void loadSettings();
+        }}
+      />
+
+      {/* V26 - Konfirmasi Hapus Petugas Piket */}
+      <ConfirmModal
+        open={piketToDelete !== null}
+        title={
+          piketToDelete
+            ? `Hapus tugas piket ${piketToDelete.nama}?`
+            : 'Hapus tugas piket?'
+        }
+        description={
+          piketToDelete
+            ? `Pada ${formatDdMmYyyy(piketToDelete.tanggal)}, karyawan ${piketToDelete.id_karyawan} akan kembali berstatus libur.`
+            : 'Karyawan akan kembali berstatus libur pada tanggal tersebut.'
+        }
+        confirmLabel="Ya, hapus"
+        variant="danger"
+        loading={deletingPiket}
+        onCancel={() => setPiketToDelete(null)}
+        onConfirm={() => void handleConfirmDeletePiket()}
       />
     </div>
   );

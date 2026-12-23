@@ -16,7 +16,7 @@ export default defineConfig({
       ],
       manifest: {
         name: 'Absensi Karyawan PG Lestari',
-        short_name: 'Absensi PGL',
+        short_name: 'Absensi LS',
         description:
           'Aplikasi Absensi Karyawan PT Sinergi Gula Nusantara - Pabrik Gula Lestari',
         lang: 'id',

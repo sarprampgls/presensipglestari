@@ -72,7 +72,14 @@ export interface PresensiData {
 
 export type JadwalHari =
   | { libur: true; keterangan: string }
-  | { libur: false; masuk: string; pulang: string };
+  | {
+      libur: false;
+      masuk: string;
+      pulang: string;
+      piket?: boolean;
+      keterangan_libur?: string;
+      keterangan_piket?: string | null;
+    };
 
 export interface StatusHariIniRespons {
   ok: true;
@@ -163,6 +170,7 @@ export interface AdminRingkasanHariIni {
   cuti: number;
   belum_absen: number;
   anomali_gps: number;
+  jumlah_piket?: number;
 }
 
 export interface AdminDashboardRow {
@@ -185,6 +193,10 @@ export interface AdminDashboardRow {
   penanda_anomali: PenandaAnomali[];
   dikoreksi_admin: boolean;
   alasan_koreksi: string | null;
+  piket_libur?: boolean;
+  piket_masuk?: string | null;
+  piket_pulang?: string | null;
+  piket_keterangan?: string | null;
   label_status: string;
   prioritas: number;
 }
@@ -427,7 +439,36 @@ export interface HariLiburItem {
   jenis: JenisHariLibur;
   status: string;
   terkunci: boolean;
+  jumlah_piket?: number;
 }
+
+export interface PiketLiburItem {
+  id: string;
+  tanggal: string;
+  keterangan_libur: string;
+  karyawan_id: string;
+  id_karyawan: string;
+  nama: string;
+  bagian: string;
+  jabatan: string | null;
+  jadwal_masuk: string;
+  jadwal_pulang: string;
+  keterangan: string | null;
+  terkunci: boolean;
+}
+
+export interface AdmDaftarPiketRespons {
+  ok: true;
+  daftar: PiketLiburItem[];
+}
+
+export type AdmSimpanPiketRespons =
+  | { ok: true; tanggal: string; jumlah: number }
+  | { ok: false; kode: string; pesan: string };
+
+export type AdmHapusPiketRespons =
+  | { ok: true; id: string }
+  | { ok: false; kode: string; pesan: string };
 
 export type AdmSimpanPengaturanRespons =
   | {
@@ -1009,6 +1050,48 @@ export function rpcAdmHapusHariLibur(params: {
   id: string;
 }): Promise<RpcResult<AdmHariLiburRespons>> {
   return rpcCall<AdmHariLiburRespons>('adm_hapus_hari_libur', {
+    p_token: params.token,
+    p_id: params.id,
+  });
+}
+
+export function rpcAdmDaftarPiket(params: {
+  token: string;
+  tglAwal?: string | null;
+  tglAkhir?: string | null;
+  tanggal?: string | null;
+}): Promise<RpcResult<AdmDaftarPiketRespons>> {
+  return rpcCall<AdmDaftarPiketRespons>('adm_daftar_piket', {
+    p_token: params.token,
+    p_tgl_awal: params.tglAwal || null,
+    p_tgl_akhir: params.tglAkhir || null,
+    p_tanggal: params.tanggal || null,
+  });
+}
+
+export function rpcAdmSimpanPiket(params: {
+  token: string;
+  tanggal: string;
+  karyawanIds: string[];
+  jadwalMasuk: string;
+  jadwalPulang: string;
+  keterangan?: string | null;
+}): Promise<RpcResult<AdmSimpanPiketRespons>> {
+  return rpcCall<AdmSimpanPiketRespons>('adm_simpan_piket', {
+    p_token: params.token,
+    p_tanggal: params.tanggal,
+    p_karyawan_ids: params.karyawanIds,
+    p_jadwal_masuk: params.jadwalMasuk,
+    p_jadwal_pulang: params.jadwalPulang,
+    p_keterangan: params.keterangan?.trim() || null,
+  });
+}
+
+export function rpcAdmHapusPiket(params: {
+  token: string;
+  id: string;
+}): Promise<RpcResult<AdmHapusPiketRespons>> {
+  return rpcCall<AdmHapusPiketRespons>('adm_hapus_piket', {
     p_token: params.token,
     p_id: params.id,
   });

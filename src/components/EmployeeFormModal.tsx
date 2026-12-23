@@ -191,7 +191,7 @@ export function EmployeeFormModal({
                 maxLength={40}
                 disabled={submitting}
                 value={idKaryawan}
-                placeholder="PGL-0151"
+                placeholder="LS-0151"
                 onChange={(e) => setIdKaryawan(e.target.value.toUpperCase())}
                 className="min-h-[44px] w-full px-3.5 rounded-md border border-line bg-surface text-ink font-mono uppercase focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-canvas"
               />

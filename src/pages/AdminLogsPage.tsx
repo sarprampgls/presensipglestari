@@ -30,6 +30,7 @@ const DAFTAR_AKSI = [
   'HP_DIRESET',
   'PENGATURAN_DIUBAH',
   'LIBUR_DIUBAH',
+  'PIKET_DIUBAH',
   'REKAP_DITUTUP',
   'REKAP_DIEDIT',
   'REKAP_DIHAPUS',
@@ -262,7 +263,7 @@ export function AdminLogsPage() {
               type="text"
               value={pelakuInput}
               onChange={(e) => setPelakuInput(e.target.value.toUpperCase())}
-              placeholder="Mis. ADM-01 / PGL-0123"
+              placeholder="Mis. ADM-01 / LS-0123"
               className="w-full min-h-[42px] rounded-md border border-line bg-surface px-3 text-sm text-ink uppercase font-mono focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
             />
           </div>

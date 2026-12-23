@@ -46,7 +46,7 @@ export async function unduhTemplatImporKaryawan(): Promise<void> {
   const wb = XLSX.utils.book_new();
   const wsData = [
     ['id_karyawan', 'nama', 'bagian', 'jabatan', 'tanggal_aktif'],
-    ['PGL-0001', 'Contoh Nama Karyawan', 'Pabrikasi', 'Operator', '2027-01-05'],
+    ['LS-0001', 'Contoh Nama Karyawan', 'Pabrikasi', 'Operator', '2027-01-05'],
   ];
   const ws = XLSX.utils.aoa_to_sheet(wsData);
   ws['!cols'] = [
@@ -71,7 +71,7 @@ export async function unduhTemplatImporKaryawan(): Promise<void> {
   wsGuide['!cols'] = [{ wch: 24 }, { wch: 68 }];
   XLSX.utils.book_append_sheet(wb, wsGuide, 'Petunjuk');
 
-  XLSX.writeFile(wb, 'Templat_Impor_Karyawan_PGL.xlsx');
+  XLSX.writeFile(wb, 'Templat_Impor_Karyawan_LS.xlsx');
 }
 
 /**
@@ -210,7 +210,7 @@ export async function unduhDaftarPinAwalXlsx(
 
   XLSX.utils.book_append_sheet(wb, ws, 'PIN_Awal');
   const todayLabel = formatDdMmYyyy(getIsoDateWib(Date.now()));
-  XLSX.writeFile(wb, `Daftar_PIN_Awal_PGL_${todayLabel}.xlsx`);
+  XLSX.writeFile(wb, `Daftar_PIN_Awal_LS_${todayLabel}.xlsx`);
 }
 
 function formatStatusMasukLabel(val: string | null | undefined): string {
@@ -336,7 +336,7 @@ export async function unduhRekapRingkasanXlsx(
 
   const ym = laporan.periode.slice(0, 7);
   const suffix = laporan.draft ? '_DRAFT' : '';
-  XLSX.writeFile(wb, `Rekap_Ringkasan_PGL_${ym}${suffix}.xlsx`);
+  XLSX.writeFile(wb, `Rekap_Ringkasan_LS_${ym}${suffix}.xlsx`);
 }
 
 /**
@@ -431,5 +431,5 @@ export async function unduhRekapDetailHarianXlsx(
 
   const ym = laporan.periode.slice(0, 7);
   const suffix = laporan.draft ? '_DRAFT' : '';
-  XLSX.writeFile(wb, `Rekap_Detail_Harian_PGL_${ym}${suffix}.xlsx`);
+  XLSX.writeFile(wb, `Rekap_Detail_Harian_LS_${ym}${suffix}.xlsx`);
 }

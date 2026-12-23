@@ -35,3 +35,34 @@
     @apply font-mono tabular-nums;
   }
 }
+
+@keyframes ls-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.ls-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ls-marquee 22s linear infinite;
+}
+
+.ls-marquee-container:hover .ls-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-marquee-track {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ls-marquee-dup {
+    display: none;
+  }
+}

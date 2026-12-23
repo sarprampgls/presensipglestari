@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { ConfirmModal } from './ConfirmModal';
+import { RunningTextBanner } from './RunningTextBanner';
 import { useToast } from './Toast';
 
 interface AdminShellContextValue {
@@ -119,10 +120,10 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-surface border-r border-line lg:sticky lg:top-0 lg:h-screen">
           <div className="px-4 py-4 border-b border-line flex items-center gap-3">
             <div className="h-9 w-9 rounded-md bg-primary text-white flex items-center justify-center font-bold text-xs tracking-wide shrink-0">
-              PGL
+              LS
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-ink truncate">Absensi PGL</p>
+              <p className="text-sm font-bold text-ink truncate">Absensi LS</p>
               <p className="text-xs text-muted truncate">Panel Admin SDM</p>
             </div>
           </div>
@@ -186,7 +187,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         <header className="lg:hidden bg-surface border-b border-line sticky top-0 z-20 px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-8 w-8 rounded-md bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0">
-              PGL
+              LS
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-ink truncate">
@@ -203,13 +204,16 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         </header>
 
         {/* Konten utama */}
-        <main
-          className={`flex-1 min-w-0 p-4 sm:p-6 ${
-            hideMobileNav ? '' : 'pb-24 lg:pb-6'
-          }`}
-        >
-          <div className="max-w-7xl mx-auto">{children ?? <Outlet />}</div>
-        </main>
+        <div className="flex-1 min-w-0 flex flex-col">
+          <RunningTextBanner />
+          <main
+            className={`flex-1 min-w-0 p-4 sm:p-6 ${
+              hideMobileNav ? '' : 'pb-24 lg:pb-6'
+            }`}
+          >
+            <div className="max-w-7xl mx-auto">{children ?? <Outlet />}</div>
+          </main>
+        </div>
 
         {/* Bottom Navigation 4 tombol khusus HP (< 1024px) */}
         {!hideMobileNav ? (

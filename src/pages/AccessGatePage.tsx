@@ -10,6 +10,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { PinInput } from '../components/PinInput';
+import { RunningTextBanner } from '../components/RunningTextBanner';
 import { useAuth } from '../lib/auth';
 import {
   canPromptInstall,
@@ -256,11 +257,13 @@ export function AccessGatePage() {
         : [androidBlock, iosBlock];
 
     return (
-      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-4 py-8">
+      <div className="min-h-screen bg-canvas flex flex-col">
+        <RunningTextBanner />
+        <div className="flex-1 flex flex-col items-center justify-center p-4 py-8">
         <div className="card-industrial w-full max-w-md overflow-hidden">
           <header className="px-5 py-4 border-b border-line bg-surface flex items-center gap-3">
             <div className="h-10 w-10 rounded-md bg-primary text-white flex items-center justify-center font-bold text-sm tracking-wide shrink-0">
-              PGL
+              LS
             </div>
             <div className="min-w-0">
               <h1 className="text-base font-bold text-ink leading-tight">
@@ -311,13 +314,16 @@ export function AccessGatePage() {
             </button>
           </footer>
         </div>
+        </div>
       </div>
     );
   }
 
   // V2 - Login (Umum atau Varian Login Admin SDM)
   return (
-    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-4 py-8">
+    <div className="min-h-screen bg-canvas flex flex-col">
+      <RunningTextBanner />
+      <div className="flex-1 flex flex-col items-center justify-center p-4 py-8">
       <div
         className={`card-industrial w-full overflow-hidden ${
           isAdminVariant && isDesktop ? 'max-w-lg' : 'max-w-md'
@@ -340,7 +346,7 @@ export function AccessGatePage() {
 
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-md bg-primary text-white flex items-center justify-center font-bold text-sm tracking-wide shrink-0">
-              PGL
+              LS
             </div>
             <div className="min-w-0">
               <h1 className="text-base sm:text-lg font-bold text-ink leading-tight">
@@ -391,7 +397,7 @@ export function AccessGatePage() {
               maxLength={40}
               disabled={submitting}
               value={idKaryawan}
-              placeholder={isAdminVariant ? 'ADM-01' : 'PGL-0123'}
+              placeholder={isAdminVariant ? 'ADM-01' : 'LS-0123'}
               onChange={(e) => setIdKaryawan(e.target.value.toUpperCase())}
               className="min-h-[46px] w-full px-3.5 rounded-md border border-line bg-surface text-ink font-mono uppercase placeholder:text-muted/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-canvas disabled:text-muted"
             />
@@ -440,6 +446,7 @@ export function AccessGatePage() {
             </p>
           ) : null}
         </form>
+      </div>
       </div>
     </div>
   );
