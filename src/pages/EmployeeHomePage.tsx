@@ -12,7 +12,7 @@ import {
   Stethoscope,
   WifiOff,
 } from 'lucide-react';
-import { useUiBusy } from '../components/EmployeeLayout';
+import { useHoldPwaUpdate, useUiBusy } from '../components/EmployeeLayout';
 import { NonWfoConfirmModal } from '../components/NonWfoConfirmModal';
 import { useToast } from '../components/Toast';
 import { useAuth } from '../lib/auth';
@@ -101,6 +101,7 @@ export function EmployeeHomePage() {
   } | null>(null);
   const [submittingNonWfo, setSubmittingNonWfo] = useState(false);
   const [nonWfoError, setNonWfoError] = useState<string | null>(null);
+  useHoldPwaUpdate(pendingNonWfo !== null);
 
   const fetchStatus = useCallback(async () => {
     if (!token) return;

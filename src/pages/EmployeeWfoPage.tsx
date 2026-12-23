@@ -124,9 +124,9 @@ export function EmployeeWfoPage() {
   const isSubmitting = phase !== 'idle';
 
   useEffect(() => {
-    setBusy(isSubmitting);
+    setBusy(isSubmitting || earlyPrompt !== null);
     return () => setBusy(false);
-  }, [isSubmitting, setBusy]);
+  }, [isSubmitting, earlyPrompt, setBusy]);
 
   const loadStatus = useCallback(async () => {
     if (!token) return;

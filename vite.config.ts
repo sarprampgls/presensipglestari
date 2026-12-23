@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // Dipilih 'prompt' agar SW baru menunggu dan diaktifkan otomatis oleh PwaUpdateModal
+      // hanya saat UiBusyProvider tidak sibuk (tidak memutus absen/form/PIN sekali tampil).
       registerType: 'prompt',
       includeAssets: [
         'favicon.svg',
