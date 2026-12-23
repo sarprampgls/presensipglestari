@@ -2,8 +2,9 @@ name: Ping Harian Supabase
 
 on:
   schedule:
-    # 21:17 UTC = 04:17 WIB setiap hari (sebelum jam buka absen 04:30 WIB)
-    - cron: '17 21 * * *'
+    # 4x sehari: 04:17, 10:17, 16:17, 22:17 WIB (21:17, 03:17, 09:17, 15:17 UTC).
+    # Supabase gratis menjeda project yang aktivitasnya terlalu sedikit selama 7 hari.
+    - cron: '17 3,9,15,21 * * *'
   workflow_dispatch:
 
 jobs:
