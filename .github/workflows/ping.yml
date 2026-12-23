@@ -16,6 +16,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
         run: |
+          # Buang spasi/Enter yang ikut tersalin di secret (penyebab curl exit 3)
+          SUPABASE_URL=$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]')
+          SUPABASE_ANON_KEY=$(printf '%s' "$SUPABASE_ANON_KEY" | tr -d '[:space:]')
+
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
             echo "ERROR: VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY belum diatur di Settings > Secrets and variables > Actions."
             exit 1
