@@ -139,10 +139,12 @@ function renderIconPng(size) {
   ]);
 }
 
+// Chrome menganggap alamat ikon tidak pernah berubah isinya. Setiap kali GAMBAR ikon diganti,
+// ganti juga NAMA berkasnya di sini, di vite.config.ts, dan di index.html.
 const targets = [
-  { name: 'apple-touch-icon.png', size: 180 },
-  { name: 'icon-192.png', size: 192 },
-  { name: 'icon-512.png', size: 512 },
+  { name: 'apple-touch-icon-ls.png', size: 180 },
+  { name: 'icon-ls-192.png', size: 192 },
+  { name: 'icon-ls-512.png', size: 512 },
 ];
 
 for (const t of targets) {

@@ -12,9 +12,9 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: [
         'favicon.svg',
-        'icons/apple-touch-icon.png',
-        'icons/icon-192.png',
-        'icons/icon-512.png',
+        'icons/apple-touch-icon-ls.png',
+        'icons/icon-ls-192.png',
+        'icons/icon-ls-512.png',
       ],
       manifest: {
         name: 'Absensi Karyawan PG Lestari',
@@ -28,21 +28,22 @@ export default defineConfig({
         orientation: 'portrait-primary',
         scope: './',
         start_url: './#/',
+        // Bila gambar ikon diganti, nama berkasnya WAJIB ikut diganti agar HP yang sudah memasang ikut berubah.
         icons: [
           {
-            src: 'icons/icon-192.png',
+            src: 'icons/icon-ls-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'icons/icon-512.png',
+            src: 'icons/icon-ls-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'icons/icon-512.png',
+            src: 'icons/icon-ls-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
