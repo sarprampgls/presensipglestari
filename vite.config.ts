@@ -11,16 +11,17 @@ export default defineConfig({
       // hanya saat UiBusyProvider tidak sibuk (tidak memutus absen/form/PIN sekali tampil).
       registerType: 'prompt',
       includeAssets: [
-        'favicon.svg',
-        'icons/apple-touch-icon-ls.png',
-        'icons/icon-ls-192.png',
-        'icons/icon-ls-512.png',
+        'icons/favicon-lestari-32.png',
+        'icons/apple-touch-icon-lestari.png',
+        'icons/icon-lestari-192.png',
+        'icons/icon-lestari-512.png',
+        'icons/icon-lestari-maskable-512.png',
       ],
       manifest: {
-        name: 'Absensi Karyawan PG Lestari',
-        short_name: 'Absensi LS',
+        name: 'Presensi Karyawan PG Lestari',
+        short_name: 'Presensi LS',
         description:
-          'Aplikasi Absensi Karyawan PT Sinergi Gula Nusantara - Pabrik Gula Lestari',
+          'Aplikasi Presensi Karyawan PT Sinergi Gula Nusantara - Pabrik Gula Lestari',
         lang: 'id',
         theme_color: '#0F4C3A',
         background_color: '#F6F7F5',
@@ -31,19 +32,19 @@ export default defineConfig({
         // Bila gambar ikon diganti, nama berkasnya WAJIB ikut diganti agar HP yang sudah memasang ikut berubah.
         icons: [
           {
-            src: 'icons/icon-ls-192.png',
+            src: 'icons/icon-lestari-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'icons/icon-ls-512.png',
+            src: 'icons/icon-lestari-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'icons/icon-ls-512.png',
+            src: 'icons/icon-lestari-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

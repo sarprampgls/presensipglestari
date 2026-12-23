@@ -1,3 +1,4 @@
+// TIDAK DIPAKAI LAGI sejak ikon diganti logo LS resmi (public/icons/*-lestari-*.png, sama dengan aplikasi Cek Kebun).
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';

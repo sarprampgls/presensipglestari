@@ -26,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
+import { AppLogo } from './AppLogo';
 import { ConfirmModal } from './ConfirmModal';
 import { RunningTextBanner } from './RunningTextBanner';
 import { useToast } from './Toast';
@@ -119,11 +120,9 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         {/* Sidebar kiri khusus desktop (>= 1024px) */}
         <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-surface border-r border-line lg:sticky lg:top-0 lg:h-screen">
           <div className="px-4 py-4 border-b border-line flex items-center gap-3">
-            <div className="h-9 w-9 rounded-md bg-primary text-white flex items-center justify-center font-bold text-xs tracking-wide shrink-0">
-              LS
-            </div>
+            <AppLogo className="h-9 w-9" />
             <div className="min-w-0">
-              <p className="text-sm font-bold text-ink truncate">Absensi LS</p>
+              <p className="text-sm font-bold text-ink truncate">Presensi LS</p>
               <p className="text-xs text-muted truncate">Panel Admin SDM</p>
             </div>
           </div>
@@ -186,12 +185,10 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         {/* Top bar ringkas khusus HP (< 1024px) */}
         <header className="lg:hidden bg-surface border-b border-line sticky top-0 z-20 px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-md bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0">
-              LS
-            </div>
+            <AppLogo className="h-8 w-8" />
             <div className="min-w-0">
               <p className="text-sm font-bold text-ink truncate">
-                Absensi PG Lestari
+                Presensi PG Lestari
               </p>
               <p className="text-[11px] text-muted truncate">
                 {profil?.nama} ({profil?.id_karyawan})

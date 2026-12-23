@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from './components/AdminLayout';
+import { AppLogo } from './components/AppLogo';
 import {
   EmployeeLayout,
   UiBusyProvider,
@@ -45,9 +46,7 @@ function BootLoader() {
   return (
     <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
       <div className="card-industrial w-full max-w-xs p-5 text-center space-y-3">
-        <div className="mx-auto h-10 w-10 rounded-md bg-primary text-white flex items-center justify-center font-bold text-sm">
-          LS
-        </div>
+        <AppLogo className="mx-auto h-10 w-10" />
         <p className="text-sm font-medium text-muted">Memeriksa sesi...</p>
       </div>
     </div>

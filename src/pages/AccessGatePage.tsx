@@ -9,6 +9,7 @@ import {
   Share,
   Smartphone,
 } from 'lucide-react';
+import { AppLogo } from '../components/AppLogo';
 import { PinInput } from '../components/PinInput';
 import { RunningTextBanner } from '../components/RunningTextBanner';
 import { useAuth } from '../lib/auth';
@@ -224,7 +225,7 @@ export function AccessGatePage() {
             Pilih &ldquo;Instal aplikasi&rdquo; atau &ldquo;Tambahkan ke layar
             utama&rdquo;
           </li>
-          <li>Buka dari ikon Absensi di layar utama HP</li>
+          <li>Buka dari ikon Presensi LS di layar utama HP</li>
         </ol>
       </div>
     );
@@ -246,7 +247,7 @@ export function AccessGatePage() {
             />
           </li>
           <li>Pilih &ldquo;Tambah ke Layar Utama&rdquo;</li>
-          <li>Buka dari ikon Absensi di layar utama HP</li>
+          <li>Buka dari ikon Presensi LS di layar utama HP</li>
         </ol>
       </div>
     );
@@ -262,12 +263,10 @@ export function AccessGatePage() {
         <div className="flex-1 flex flex-col items-center justify-center p-4 py-8">
         <div className="card-industrial w-full max-w-md overflow-hidden">
           <header className="px-5 py-4 border-b border-line bg-surface flex items-center gap-3">
-            <div className="h-10 w-10 rounded-md bg-primary text-white flex items-center justify-center font-bold text-sm tracking-wide shrink-0">
-              LS
-            </div>
+            <AppLogo className="h-10 w-10" />
             <div className="min-w-0">
               <h1 className="text-base font-bold text-ink leading-tight">
-                Absensi PG Lestari
+                Presensi PG Lestari
               </h1>
               <p className="text-xs text-muted">PT Sinergi Gula Nusantara</p>
             </div>
@@ -345,14 +344,12 @@ export function AccessGatePage() {
           ) : null}
 
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-md bg-primary text-white flex items-center justify-center font-bold text-sm tracking-wide shrink-0">
-              LS
-            </div>
+            <AppLogo className="h-10 w-10" />
             <div className="min-w-0">
               <h1 className="text-base sm:text-lg font-bold text-ink leading-tight">
                 {isAdminVariant
-                  ? 'Absensi PG Lestari — Login Admin SDM'
-                  : 'Absensi PG Lestari'}
+                  ? 'Presensi PG Lestari — Login Admin SDM'
+                  : 'Presensi PG Lestari'}
               </h1>
               <p className="text-xs text-muted mt-0.5">
                 PT Sinergi Gula Nusantara

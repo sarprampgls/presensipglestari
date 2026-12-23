@@ -269,7 +269,7 @@ export function EmployeeHomePage() {
         <div className="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-sm font-bold text-ink truncate">
-              Absensi PG Lestari
+              Presensi PG Lestari
             </h1>
             <p className="text-xs text-muted truncate">
               {profil?.nama} -{' '}
